@@ -212,7 +212,7 @@ async function go(to) {
   } catch { if (me === turn) tip('تعذّر تحميل هذا الدور. تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى.', 6000); return } finally { going-- }
   if (from === 'ext') for (const [k, m] of LAYERS) if (progress[fileOf(m, nIn())] === 1) await ensure(k);
   if (me !== turn) return;
-  spin(false); state.mode = mode; state.f = f; state.room = null; ui(to); paint(); ctl.enabled = false;
+  spin(false); state.mode = mode; state.f = f; state.room = null; note(); ui(to); paint(); ctl.enabled = false;
   ctl.minDistance = 0; ctl.maxDistance = 1e4; ctl.maxPolarAngle = Math.PI;
   const mv = mover(home(mode, f)), i0 = { ...inset }, i1 = insets(), I = k => { for (const q in inset) inset[q] = lerp(i0[q], i1[q], k); applyInset() };
   const keep = mode === 'floor' ? new Set(f === 'T' ? ['T1'] : f === 'G' ? ['G', 'B'] : [f]) : null;
@@ -284,7 +284,15 @@ function ui(to) {
   }
   tags.sort((a, b) => b.a - a.a);
 }
-function pick(r) { state.room = r; for (const t of tags) if (t.r) { t.b.classList.toggle('on', t.r === r); t.row.classList.toggle('on', t.r === r) } touch() }
+/* note on the picked room: opens WhatsApp with the place already written */
+const PHONE = '201114261312';
+function note() {
+  const r = state.room, a = $('#note'); a.hidden = !r; body.classList.toggle('picked', !!r); if (!r) return;
+  const q = DATA[state.f].find(x => x.r.includes(r)), twins = q.r.filter(x => x.n === r.n && m2(x.a) === m2(r.a));
+  const name = r.n + (twins.length > 1 ? ` رقم ${twins.indexOf(r) + 1}` : '') + (r.a ? ` (${m2(r.a)})` : ''), unit = /شقة|جناح|وحدة/.test(q.g) ? `، ${q.g}` : '';
+  a.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(`فيلا اليمني\nملاحظة على ${name}${unit}${r.n === TXT[state.f][0] ? '' : `، ${TXT[state.f][0]}`}:\n`)}`;
+}
+function pick(r) { state.room = r; note(); for (const t of tags) if (t.r) { t.b.classList.toggle('on', t.r === r); t.row.classList.toggle('on', t.r === r) } touch() }
 function sheet(on) { $('#info').classList.toggle('open', on); $('#grab').setAttribute('aria-expanded', on) }
 let tt; function tip(s, ms = 4200) { $('#tip').textContent = s; $('#tip').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('#tip').classList.remove('show'), ms) }
 const pv = new THREE.Vector3();
