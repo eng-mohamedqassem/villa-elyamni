@@ -336,7 +336,7 @@ function enter() {
   if (!ext) { want = true; $('#start').textContent = 'لحظات ويبدأ العرض…'; return }
   body.classList.remove('intro'); const h = home('ext'); place({ ...h, az: h.az - .55, d: h.d * 1.28 }); fly(h, 2400).then(() => tip(matchMedia('(pointer:coarse)').matches ? 'اسحب بإصبعك للدوران، وقرّب بإصبعين' : 'اسحب للدوران حول المبنى، وقرّب بعجلة الفأرة'));
 }
-$('#start').onclick = enter;
+$('#start').onclick = enter; if (window.early) enter();      // pressed before this file arrived
 size(); body.classList.add('ext');
 async function boot() {
   try {
